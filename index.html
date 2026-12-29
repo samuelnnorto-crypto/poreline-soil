@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poreline | Water pressure and soil stress</title>
+<meta name="description" content="Move a probe through a soil section to explore groundwater, effective stress and the mechanism of liquefaction.">
+<link rel="stylesheet" href="field.css"><link rel="icon" href="mark.svg"></head>
+<body>
+<header><div class="name"><img src="mark.svg" alt="">Poreline</div><a href="#math" data-cn="计算过程">The calculation</a><a href="#notes" data-cn="模型与资料">Model notes</a><button id="language">中文</button></header>
+<main>
+<div class="lede"><h1 data-cn="水位上升，土粒还承担多少荷载？">How much load do the grains carry?</h1>
+<p data-cn="在同一处砂土中改变地下水位，再增加孔压，观察竖向有效应力的变化。">Raise the water table, then add excess pore pressure. Watch the vertical effective stress change in the same sand.</p></div>
+<div class="scenarios">
+  <div class="preset" aria-label="Scenarios">
+    <button data-cn="低水位" data-case="0">Lower water table</button>
+    <button data-cn="高水位" data-case="1">Higher water table</button>
+    <button data-cn="超孔压" data-case="2">Excess pressure</button>
+  </div>
+  <button id="share"><svg viewBox="0 0 24 24"><path d="M10 14 14 10M7 11l-2 2a4.25 4.25 0 0 0 6 6l2-2M11 7l2-2a4.25 4.25 0 0 1 6 6l-2 2"/></svg><span data-cn="复制情景链接">Copy scenario</span></button>
+</div>
+<div class="lab">
+  <figure>
+    <svg id="scene" role="img" viewBox="0 0 680 430" xmlns="http://www.w3.org/2000/svg"></svg>
+    <figcaption><span data-cn="在剖面上点击选深度。粒间红线越细，表示剩余有效应力的比例越小。">Click the section to move the probe. Thinner red contacts mean a smaller fraction of the initial effective stress remains.</span><button id="picture" data-cn="下载剖面图">Save SVG</button></figcaption>
+  </figure>
+  <section class="bench">
+    <div class="result"><div><h2 data-cn="竖向有效应力">Vertical effective stress</h2>
+    <div class="read" aria-live="polite"><span id="answer"></span> <small>kPa</small></div></div>
+    <span id="retained"></span></div>
+    <div id="bar" role="img"><i></i><i></i><i></i></div>
+    <div class="key"><span data-cn="土粒">Grains</span><span data-cn="静水压力">Hydrostatic</span><span data-cn="超孔压">Excess</span></div>
+    <div class="sliders">
+      <label><span data-cn="测点深度">Probe depth</span><output for="z"></output><input id="z" type="range" min=".5" max="10" step=".1"></label>
+      <label><span data-cn="地下水位埋深">Water table depth</span><output for="wt"></output><input id="wt" type="range" min="0" max="10" step=".1"></label>
+      <label><span data-cn="测点超孔压比">Excess pressure ratio</span><output for="ru"></output><input id="ru" type="range" min="0" max="100" step="1"></label>
+      <label><span data-cn="均布地面荷载">Uniform surcharge</span><output for="q"></output><input id="q" type="range" min="0" max="80" step="5"></label>
+    </div>
+    <p id="hint"></p>
+  </section>
+</div>
+<section class="walk">
+  <div><h2 data-cn="从水位到液化">From groundwater to liquefaction</h2>
+  <p id="change"></p></div>
+  <button id="limit" data-cn="试试极限状态">Try the limiting case</button>
+</section>
+<div class="analysis" id="math">
+  <section><h2 data-cn="逐步计算测点应力">Follow the calculation</h2><p class="sub" data-cn="压应力为正，各读数独立四舍五入。">Compression is positive. Values are rounded independently.</p>
+    <ol id="steps"></ol>
+  </section>
+  <section><h2 data-cn="应力随深度的变化">Stress with depth</h2>
+    <div class="chartkey"><span data-cn="总应力">Total</span><span data-cn="静水压力">Hydrostatic</span><span data-cn="初始有效应力">Initial effective</span></div>
+    <svg viewBox="0 0 620 272" id="chart" role="img" aria-label="Baseline stress profiles with the current probe reading"></svg>
+    <p class="sub" data-cn="红点是当前测点的有效应力。超孔压只施加在该点，三条曲线均为施加前的基准值。">The orange dot is the current effective stress at the probe. Excess pressure applies here only. All three curves show baseline conditions.</p>
+    <button id="csv" data-cn="下载剖面数据 CSV">Download profile CSV</button>
+  </section>
+</div>
+<section id="notes"><h2 data-cn="如何理解这幅图">Reading the model</h2>
+<div class="notes">
+<div><h3 data-cn="假设条件">Assumptions</h3><p data-cn="水平地面，均匀砂土，地面荷载已排水固结。水位以上重度为 17 kN/m³，水位以下为 20 kN/m³，水重度为 9.81 kN/m³。忽略毛细作用和基质吸力。">Level ground, uniform sand and a drained, pre-existing surface load. Unit weights are 17 kN/m³ above the water table, 20 kN/m³ below and 9.81 kN/m³ for water. Capillarity and suction are neglected.</p></div>
+<div><h3 data-cn="超孔压从哪里来？">Where does the pressure come from?</h3><p data-cn="疏松饱和砂土受到快速振动时可能趋于收缩。水来不及排走时，孔压可能升高。本例在水下测点直接设定超孔压比，不从地震动推算。">Loose saturated sand can tend to contract during rapid shaking. If water cannot drain fast enough, pore pressure can build. Here you prescribe the excess pressure ratio at a submerged point. Shaking is not calculated.</p></div>
+<div><h3 data-cn="适用范围">Scope</h3><p data-cn="图中颗粒和接触线仅作示意。有效应力是平均意义上的骨架应力。此模型不计算地震响应、变形、液化概率或安全系数，不可用于工程设计或现场判断。">The grain inset is schematic. Effective stress represents the average load carried by the soil skeleton. This lesson does not calculate ground motion, strain, liquefaction probability or a factor of safety. Use it only for teaching.</p></div>
+</div>
+</section>
+<footer><a href="docs/field-note.html" data-cn="阅读英文科普文章">Read the field note</a><a href="https://environment.uwe.ac.uk/geocal/soilmech/stresses/stresses.htm">UWE · Vertical stress</a><a href="https://www.usgs.gov/programs/earthquake-hazards/what-are-effects-earthquakes">USGS · Liquefaction</a><a href="https://github.com/samuelnnorto-crypto/poreline-soil" data-cn="查看源码与测试">Source and tests</a></footer>
+</main>
+<div id="status" role="status"></div><script type="module" src="field.mjs"></script></body></html>
